@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 3 - Chill Maadi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #ffc0cb 0%, #ffb6c1 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Hearts animation */
+        .heart {
+            position: absolute;
+            color: #ff6b9d;
+            font-size: 20px;
+            animation: float 8s infinite ease-in-out;
+            opacity: 0.6;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(10deg);
+            }
+        }
+
+        /* Chapter title */
+        .chapter-title {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.5em;
+            color: #d63384;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            font-weight: 300;
+            text-align: center;
+            opacity: 0;
+            display: none;
+        }
+
+        .chapter-title.show {
+            display: block;
+            animation: fadeInOut 4s ease forwards;
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* Countdown */
+        .countdown {
+            position: absolute;
+            font-size: 6em;
+            font-weight: bold;
+            color: #d63384;
+            display: none;
+        }
+
+        .countdown.show {
+            display: block;
+            animation: countPulse 1s ease;
+        }
+
+        @keyframes countPulse {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Valentine question */
+        .valentine-question {
+            position: absolute;
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #d63384;
+            text-align: center;
+            padding: 0 40px;
+            display: none;
+        }
+
+        .valentine-question.show {
+            display: block;
+            animation: fadeInOut 4s ease forwards;
+        }
+
+        /* Puzzle container */
+        .puzzle-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            opacity: 0;
+            transform: scale(0.62);
+            transform-origin: top center;
+        }
+
+        .puzzle-container.show {
+            display: flex;
+            animation: puzzleFadeIn 1.5s ease forwards;
+        }
+
+        @keyframes puzzleFadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .puzzle-container.fade-out {
+            animation: puzzleFadeOut 1s ease forwards;
+        }
+
+        @keyframes puzzleFadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        .puzzle-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 800px;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            margin-top:10px;
+        }
+
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .love-icon {
+            font-size: 2em;
+            color: #c41e3a;
+        }
+
+        .progress-text {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .timer {
+            font-size: 2em;
+            font-weight: bold;
+            color: #ff1744;
+            display: none;
+        }
+
+        .timer.show {
+            display: block;
+        }
+
+        .compass {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.95);
+            border: 5px solid #d63384;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            font-size: 2em;
+            font-weight: bold;
+            color: #d63384;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+            z-index: 100;
+            position: fixed;
+        }
+
+        .compass.show {
+            display: flex;
+        }
+
+        #compassText {
+            position: relative;
+            z-index: 2;
+        }
+
+        .compass-needle {
+            position: absolute;
+            width: 4px;
+            height: 60px;
+            background: linear-gradient(to bottom, #ff1744 0%, #c41e3a 100%);
+            transform-origin: bottom center;
+            bottom: 50%;
+            left: 50%;
+            margin-left: -2px;
+            border-radius: 2px;
+            transition: transform 0.3s ease;
+        }
+
+        .compass-needle::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-bottom: 12px solid #ff1744;
+        }
+
+        /* Word list */
+        .word-list {
+        position: fixed;
+        bottom: 28px;
+        left: 28px;
+        background: rgba(255, 255, 255, 0.95);
+        padding: 14px 18px;
+        border-radius: 14px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+        display: none;
+        flex-direction: column;
+        gap: 8px;
+        z-index: 50;
+}
+
+        .word-list.show {
+            display: flex;
+        }
+
+        .word-list-title {
+            font-size: 1.05em;
+            font-weight: bold;
+            color: #d63384;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .word-item {
+            font-size: 1em;
+            color: #333;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .word-item.found {
+            text-decoration: line-through;
+            color: #999;
+            opacity: 0.6;
+        }
+
+        /* Crossword grid */
+        .crossword-grid {
+            width: 800px;
+            height: 700px;
+            background: transparent;
+            border-radius: 30px;
+            position: relative;
+            overflow: visible;
+            user-select: none;
+            transform: translateX(-48px);
+        }
+        /* 🔑 CRITICAL FIX — real scaling wrapper */
+        .crossword-scale {
+        transform: scale(0.6) translateX(-382px) translateY(-25px);
+        transform-origin: top center;
+        width: fit-content;
+        height: fit-content;
+    }
+
+
+        .grid-cell {
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            border: 2px solid #ff8fb3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #333;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.8);
+            transition: background 0.15s ease;
+            border-radius: 6px;
+        }
+
+        .grid-cell.selected {
+            background: rgba(255, 182, 203, 0.75);
+            border-color: #ff6b9d;
+            border-radius: 8px;
+        }
+
+        .grid-cell.found {
+            background: #ff4f8b;
+            color: white;
+            border-color: #c41e3a;
+            border-radius: 8px;
+            pointer-events: none;
+        }
+
+        /* Final text */
+        .final-text {
+            position: absolute;
+            font-size: 2.2em;
+            color: #d63384;
+            font-weight: bold;
+            text-align: center;
+            padding: 0 40px;
+            display: none;
+        }
+
+        .final-text.show {
+            display: block;
+            animation: fadeInOut 4s ease forwards;
+        }
+
+        /* Dialog */
+        .dialog-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .dialog-overlay.active {
+            display: flex;
+        }
+
+        .dialog-box {
+            background: white;
+            padding: 50px 60px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        .dialog-box p {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .dialog-buttons {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+        }
+
+        .dialog-btn {
+            padding: 15px 45px;
+            font-size: 1.3em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .dialog-btn.no {
+            background: #ddd;
+            color: #666;
+        }
+
+        .dialog-btn.yes {
+            background: linear-gradient(135deg, #ff6b9d 0%, #ff1744 100%);
+            color: white;
+        }
+
+        .dialog-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Video overlay */
+        .video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ffc0cb 0%, #ffb6c1 100%);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            flex-direction: column;
+        }
+
+        .video-overlay.show {
+            display: flex;
+        }
+
+        .video-overlay video {
+            max-width: 80vw;
+            max-height: 80vh;
+            border-radius: 20px;
+        }
+
+        .ok-message {
+            font-size: 8em;
+            font-weight: bold;
+            color: #d63384;
+            display: none;
+        }
+
+        .ok-message.show {
+            display: block;
+        }
+
+        /* Celebration */
+        .celebration-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: none;
+            z-index: 1500;
+        }
+
+        .celebration-overlay.show {
+            display: block;
+        }
+
+        .celebration-heart {
+            position: absolute;
+            font-size: 3em;
+            color: #ff1744;
+            animation: heartFly 2s ease-out forwards;
+        }
+
+        @keyframes heartFly {
+            0% {
+                transform: translate(0, 0) scale(0.5);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        .celebration-text {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3em;
+            font-weight: bold;
+            color: #d63384;
+            text-align: center;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            display: none;
+            z-index: 1600;
+        }
+
+        .celebration-text.show {
+            display: block;
+            animation: fadeIn 1s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background music -->
+    <audio id="bgMusic" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Hearts background -->
+    <div id="hearts-container"></div>
+
+    <!-- Chapter title -->
+    <div class="chapter-title" id="chapterTitle">Chapter - 3<br>Chill Maadi</div>
+
+    <!-- Countdown -->
+    <div class="countdown" id="countdown"></div>
+
+    <!-- Valentine question -->
+    <div class="valentine-question" id="valentineQuestion">Upanisha, will you be my Valentine?</div>
+
+    <!-- Final text -->
+    <div class="final-text" id="finalText">Now the last word you need to find</div>
+
+    <!-- Puzzle container -->
+    <div class="puzzle-container" id="puzzleContainer">
+        <div class="puzzle-header">
+            <div class="progress-container">
+                <span class="love-icon">❤</span>
+                <span class="progress-text" id="progressText">0/5</span>
+            </div>
+            <div class="timer" id="timer">15</div>
+        </div>
+        <div class="crossword-scale">
+    <div class="crossword-grid" id="crosswordGrid"></div>
+</div>
+
+    </div>
+
+    <!-- Compass -->
+    <div class="compass" id="compass">
+        <div class="compass-needle" id="compassNeedle"></div>
+        <span id="compassText">COLD</span>
+    </div>
+
+    <!-- Word list -->
+    <div class="word-list" id="wordList">
+        <div class="word-list-title">Find these words:</div>
+        <div class="word-item" id="word-0">KISMET</div>
+        <div class="word-item" id="word-1">ENAMORED</div>
+        <div class="word-item" id="word-2">DULCET</div>
+        <div class="word-item" id="word-3">SNOOZLE</div>
+        <div class="word-item" id="word-4">AUBADE</div>
+    </div>
+
+    <!-- Dialog -->
+    <div class="dialog-overlay" id="dialogOverlay">
+        <div class="dialog-box">
+            <p>Do you love Achu?</p>
+            <div class="dialog-buttons">
+                <button class="dialog-btn no" id="btnDialogNo">NO</button>
+                <button class="dialog-btn yes" id="btnDialogYes">YES</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video overlay -->
+    <div class="video-overlay" id="videoOverlay">
+        <video id="weirdVideo">
+            <source src="Weirdest_song_ever_720P.mp4" type="video/mp4">
+        </video>
+        <div class="ok-message" id="okMessage">OK</div>
+    </div>
+
+    <!-- Celebration -->
+    <div class="celebration-overlay" id="celebrationOverlay"></div>
+    <div class="celebration-text" id="celebrationText">YAAAYYY!!!<br>This will be our first valentine's together</div>
+
+    <script>
+        // Create floating hearts
+        function createHearts() {
+            const heartsContainer = document.getElementById('hearts-container');
+            const heartCount = 20;
+
+            for (let i = 0; i < heartCount; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.innerHTML = '❤';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.top = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 8 + 's';
+                heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                heartsContainer.appendChild(heart);
+            }
+        }
+
+        createHearts();
+
+        // Timeline
+        document.getElementById('chapterTitle').classList.add('show');
+
+        setTimeout(() => {
+            showCountdown();
+        }, 4200);
+
+        function showCountdown() {
+            const countdown = document.getElementById('countdown');
+            let count = 3;
+            countdown.textContent = count;
+            countdown.classList.add('show');
+
+            const interval = setInterval(() => {
+                count--;
+                if (count === 0) {
+                    countdown.textContent = "Here we go";
+                    countdown.classList.remove('show');
+                    setTimeout(() => countdown.classList.add('show'), 10);
+                } else if (count < 0) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        countdown.classList.remove('show');
+                        showValentineQuestion();
+                    }, 1200);
+                } else {
+                    countdown.textContent = count;
+                    countdown.classList.remove('show');
+                    setTimeout(() => countdown.classList.add('show'), 10);
+                }
+            }, 1500);
+        }
+
+        function showValentineQuestion() {
+            document.getElementById('valentineQuestion').classList.add('show');
+
+            setTimeout(() => {
+                document.getElementById('valentineQuestion').classList.remove('show');
+                setTimeout(() => {
+                    document.getElementById('puzzleContainer').classList.add('show');
+                    document.getElementById('wordList').classList.add('show');
+                    initializePuzzle();
+                }, 1500);
+            }, 5000);
+        }
+
+        // Puzzle variables
+        const gridSize = 50;
+        const cellSize = 32;
+        const wordsToFind = ['KISMET', 'ENAMORED', 'DULCET', 'SNOOZLE', 'AUBADE'];
+        const finalWord = 'SEY';
+        let foundWords = [];
+        let isFinalRound = false;
+        let isSelectingWord = false;
+        let selectedCells = [];
+        let firstCell = null;
+        let selectionDirection = null;
+        let timerInterval = null;
+        let timeLeft = 15;
+        let finalWordPosition = null;
+        let grid = [];
+
+        // Perfect symmetrical heart shape based on user's markings
+        const heartMask = [
+            "..........#######.......#######..........",
+            "........###########...###########........",
+            ".......#############.#############.......",
+            "......#############################......",
+            ".....###############################.....",
+            ".....###############################.....",
+            ".....###############################.....",
+            "......#############################......",
+            "......#############################......",
+            ".......###########################.......",
+            "........#########################........",
+            ".........#######################.........",
+            "..........#####################..........",
+            "...........###################...........",
+            "............#################............",
+            ".............###############.............",
+            "..............#############..............",
+            "...............###########...............",
+            "................#########................",
+            ".................#######.................",
+            "..................#####..................",
+            "...................###...................",
+            "....................#...................."
+        ];
+
+        function isInHeart(row, col) {
+            const offsetRow = row - 2;
+            const offsetCol = col - 4;
+            
+            if (offsetRow < 0 || offsetRow >= heartMask.length) return false;
+            if (offsetCol < 0 || offsetCol >= heartMask[offsetRow].length) return false;
+            
+            return heartMask[offsetRow][offsetCol] === '#';
+        }
+
+        function initializePuzzle() {
+            const gridEl = document.getElementById('crosswordGrid');
+            grid = Array(gridSize).fill(null).map(() => Array(gridSize).fill(null));
+
+            // Place words in grid
+            wordsToFind.forEach(word => placeWord(word));
+            
+            // Place final word "SEY" diagonally upward
+            placeFinalWord();
+
+            // Scatter 1-2 "NO"
+            const noCount = Math.random() < 0.5 ? 1 : 2;
+            for (let i = 0; i < noCount; i++) {
+                placeWord('NO');
+            }
+
+            // Fill remaining cells
+            const filler = 'AAAAAEEEEIIOOOUUULMNRST';
+            for (let r = 0; r < gridSize; r++) {
+                for (let c = 0; c < gridSize; c++) {
+                    if (isInHeart(r, c) && !grid[r][c]) {
+                        grid[r][c] = filler[Math.floor(Math.random() * filler.length)];
+                    }
+                }
+            }
+
+            // Render grid
+            for (let r = 0; r < gridSize; r++) {
+                for (let c = 0; c < gridSize; c++) {
+                    if (isInHeart(r, c)) {
+                        const cell = document.createElement('div');
+                        cell.className = 'grid-cell';
+                        cell.textContent = grid[r][c];
+                        cell.dataset.x = c;
+                        cell.dataset.y = r;
+                        cell.style.left = (c * (cellSize + 2)) + 'px';
+                        cell.style.top = (r * (cellSize + 2)) + 'px';
+
+                        cell.addEventListener('mousedown', startSelection);
+                        cell.addEventListener('mouseenter', continueSelection);
+                        cell.addEventListener('mouseup', endSelection);
+
+                        gridEl.appendChild(cell);
+                    }
+                }
+            }
+
+            document.addEventListener('mouseup', endSelection);
+        }
+
+        function placeWord(word) {
+            const directions = [
+                [0, 1],   // horizontal right
+                [1, 0],   // vertical down
+                [0, -1],  // horizontal left
+                [-1, 0],  // vertical up
+                [1, 1],   // diagonal down-right
+                [-1, 1]   // diagonal up-right
+            ];
+
+            for (let attempt = 0; attempt < 1000; attempt++) {
+                const row = Math.floor(Math.random() * gridSize);
+                const col = Math.floor(Math.random() * gridSize);
+                const dirIndex = Math.random() < 0.7 ? Math.floor(Math.random() * 4) : Math.floor(Math.random() * directions.length);
+                const dir = directions[dirIndex];
+
+                if (canPlaceWord(word, row, col, dir)) {
+                    for (let i = 0; i < word.length; i++) {
+                        grid[row + dir[0] * i][col + dir[1] * i] = word[i];
+                    }
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function placeFinalWord() {
+            const word = 'SEY';
+            const dir = [-1, 1]; // diagonal up-right
+
+            for (let attempt = 0; attempt < 1000; attempt++) {
+                const row = Math.floor(Math.random() * (gridSize - 10)) + 10;
+                const col = Math.floor(Math.random() * (gridSize - 10));
+
+                if (canPlaceWord(word, row, col, dir)) {
+                    const positions = [];
+                    for (let i = 0; i < word.length; i++) {
+                        const r = row + dir[0] * i;
+                        const c = col + dir[1] * i;
+                        grid[r][c] = word[i];
+                        positions.push({ x: c, y: r });
+                    }
+                    finalWordPosition = { positions };
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function canPlaceWord(word, row, col, dir) {
+            for (let i = 0; i < word.length; i++) {
+                const r = row + dir[0] * i;
+                const c = col + dir[1] * i;
+
+                if (r < 0 || r >= gridSize || c < 0 || c >= gridSize) return false;
+                if (!isInHeart(r, c)) return false;
+                if (grid[r][c] && grid[r][c] !== word[i]) return false;
+            }
+            return true;
+        }
+
+        function startSelection(e) {
+            isSelectingWord = true;
+            firstCell = e.target;
+            selectedCells = [firstCell];
+            selectionDirection = null;
+            firstCell.classList.add('selected');
+        }
+
+        function continueSelection(e) {
+            if (!isSelectingWord || !firstCell) return;
+
+            const currentCell = e.target;
+            if (currentCell.classList.contains('found')) return;
+
+            const x1 = parseInt(firstCell.dataset.x);
+            const y1 = parseInt(firstCell.dataset.y);
+            const x2 = parseInt(currentCell.dataset.x);
+            const y2 = parseInt(currentCell.dataset.y);
+
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+
+            let isValidDirection = false;
+            let currentDirection = null;
+
+            if (dx === 0) {
+                isValidDirection = true;
+                currentDirection = 'vertical';
+            } else if (dy === 0) {
+                isValidDirection = true;
+                currentDirection = 'horizontal';
+            } else if (Math.abs(dx) === Math.abs(dy)) {
+                isValidDirection = true;
+                currentDirection = 'diagonal';
+            }
+
+            if (selectionDirection === null && isValidDirection) {
+                selectionDirection = currentDirection;
+            }
+
+            if (isValidDirection && selectionDirection === currentDirection) {
+                selectedCells.slice(1).forEach(cell => {
+                    if (!cell.classList.contains('found')) {
+                        cell.classList.remove('selected');
+                    }
+                });
+                selectedCells = [firstCell];
+
+                const steps = Math.max(Math.abs(dx), Math.abs(dy));
+                const stepX = dx === 0 ? 0 : dx / Math.abs(dx);
+                const stepY = dy === 0 ? 0 : dy / Math.abs(dy);
+
+                for (let i = 1; i <= steps; i++) {
+                    const cellX = x1 + (stepX * i);
+                    const cellY = y1 + (stepY * i);
+                    const cell = document.querySelector(`[data-x="${cellX}"][data-y="${cellY}"]`);
+                    if (cell && !cell.classList.contains('found')) {
+                        selectedCells.push(cell);
+                        cell.classList.add('selected');
+                    }
+                }
+            }
+        }
+
+        function endSelection() {
+            if (isSelectingWord && selectedCells.length > 0) {
+                checkWord();
+                selectedCells.forEach(cell => {
+                    if (!cell.classList.contains('found')) {
+                        cell.classList.remove('selected');
+                    }
+                });
+                selectedCells = [];
+                selectionDirection = null;
+            }
+            isSelectingWord = false;
+        }
+
+        function checkWord() {
+            const selectedWord = selectedCells.map(cell => cell.textContent).join('');
+            const reverseWord = selectedWord.split('').reverse().join('');
+
+            if (!isFinalRound) {
+                const foundIndex = wordsToFind.findIndex(word => 
+                    (word === selectedWord || word === reverseWord) && !foundWords.includes(word)
+                );
+
+                if (foundIndex !== -1) {
+                    foundWords.push(wordsToFind[foundIndex]);
+                    selectedCells.forEach(cell => cell.classList.add('found'));
+                    updateProgress();
+
+                    if (foundWords.length === 5) {
+                        startFinalRound();
+                    }
+                }
+            } else {
+                if (selectedWord === finalWord || reverseWord === finalWord) {
+                    clearInterval(timerInterval);
+                    selectedCells.forEach(cell => cell.classList.add('found'));
+                    celebrate();
+                }
+            }
+        }
+
+        function updateProgress() {
+            const index = foundWords.length - 1;
+            document.getElementById('progressText').textContent = `${foundWords.length}/5`;
+            
+            // Strike through the found word
+            const wordIndex = wordsToFind.indexOf(foundWords[index]);
+            if (wordIndex !== -1) {
+                document.getElementById(`word-${wordIndex}`).classList.add('found');
+            }
+        }
+
+        function startFinalRound() {
+            isFinalRound = true;
+            
+            // Fade out puzzle
+            const puzzleContainer = document.getElementById('puzzleContainer');
+            puzzleContainer.classList.add('fade-out');
+            
+            setTimeout(() => {
+                // Show final text
+                document.getElementById('finalText').classList.add('show');
+                
+                setTimeout(() => {
+                    // Fade puzzle back in
+                    puzzleContainer.classList.remove('fade-out');
+                    
+                    // Update progress
+                    document.getElementById('progressText').textContent = '0/1';
+                    document.getElementById('progressText').style.fontSize = '2em';
+                    
+                    // Hide word list and show timer/compass
+                    document.getElementById('wordList').style.display = 'none';
+                    document.getElementById('timer').classList.add('show');
+                    document.getElementById('compass').classList.add('show');
+                    
+                    // Start countdown
+                    startTimer();
+                    
+                    // Enable compass tracking
+                    document.addEventListener('mousemove', updateCompass);
+                }, 4000);
+            }, 1000);
+        }
+
+        function startTimer() {
+            timeLeft = 15;
+            document.getElementById('timer').textContent = timeLeft;
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    showDialog();
+                }
+            }, 1000);
+        }
+
+        function updateCompass(e) {
+            if (!isFinalRound || !finalWordPosition) return;
+
+            const compassEl = document.getElementById('compassText');
+            const needleEl = document.getElementById('compassNeedle');
+            const centerPos = finalWordPosition.positions[Math.floor(finalWordPosition.positions.length / 2)];
+            const cell = document.querySelector(`[data-x="${centerPos.x}"][data-y="${centerPos.y}"]`);
+            
+            if (cell) {
+                const rect = cell.getBoundingClientRect();
+                const cellX = rect.left + rect.width / 2;
+                const cellY = rect.top + rect.height / 2;
+                
+                // Calculate angle for needle
+                const compassRect = document.getElementById('compass').getBoundingClientRect();
+                const compassCenterX = compassRect.left + compassRect.width / 2;
+                const compassCenterY = compassRect.top + compassRect.height / 2;
+                
+                const angle = Math.atan2(cellY - compassCenterY, cellX - compassCenterX) * 180 / Math.PI;
+                needleEl.style.transform = `rotate(${angle + 90}deg)`;
+                
+                const distance = Math.sqrt(Math.pow(e.clientX - cellX, 2) + Math.pow(e.clientY - cellY, 2));
+                
+                if (distance < 80) {
+                    compassEl.textContent = 'HOT🔥';
+                    compassEl.style.color = '#ff1744';
+                } else if (distance < 180) {
+                    compassEl.textContent = 'WARM';
+                    compassEl.style.color = '#ff6b9d';
+                } else if (distance < 300) {
+                    compassEl.textContent = 'COLD';
+                    compassEl.style.color = '#4A90E2';
+                } else {
+                    compassEl.textContent = 'FREEZING❄️';
+                    compassEl.style.color = '#2E5C8A';
+                }
+            }
+        }
+
+        function showDialog() {
+            document.getElementById('dialogOverlay').classList.add('active');
+        }
+
+        document.getElementById('btnDialogYes').addEventListener('click', function() {
+            document.getElementById('dialogOverlay').classList.remove('active');
+            startTimer();
+        });
+
+        document.getElementById('btnDialogNo').addEventListener('click', function() {
+            document.getElementById('dialogOverlay').classList.remove('active');
+            playWeirdVideo();
+        });
+
+        function playWeirdVideo() {
+            const videoOverlay = document.getElementById('videoOverlay');
+            const video = document.getElementById('weirdVideo');
+            const okMessage = document.getElementById('okMessage');
+            
+            videoOverlay.classList.add('show');
+            video.play();
+            
+            video.addEventListener('ended', function() {
+                video.style.display = 'none';
+                okMessage.classList.add('show');
+            });
+        }
+
+        function celebrate() {
+            const celebrationOverlay = document.getElementById('celebrationOverlay');
+            celebrationOverlay.classList.add('show');
+            
+            for (let i = 0; i < 60; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'celebration-heart';
+                    heart.innerHTML = '❤';
+                    
+                    const fromLeft = Math.random() < 0.5;
+                    const startX = fromLeft ? 0 : window.innerWidth;
+                    const startY = Math.random() * window.innerHeight;
+                    
+                    heart.style.left = startX + 'px';
+                    heart.style.top = startY + 'px';
+                    
+                    const centerX = window.innerWidth / 2;
+                    const centerY = window.innerHeight / 2;
+                    
+                    heart.style.setProperty('--tx', (centerX - startX) + 'px');
+                    heart.style.setProperty('--ty', (centerY - startY) + 'px');
+                    
+                    celebrationOverlay.appendChild(heart);
+                    
+                    setTimeout(() => heart.remove(), 2000);
+                }, i * 40);
+            }
+            
+            setTimeout(() => {
+                document.getElementById('celebrationText').classList.add('show');
+                
+                setTimeout(() => {
+                    window.location.href = 'page5.html';
+                }, 4000);
+            }, 2500);
+        }
+    </script>
+</body>
+</html>

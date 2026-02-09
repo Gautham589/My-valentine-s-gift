@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page 2 - Math Challenge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #ffc0cb 0%, #ffb6c1 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Hearts animation */
+        .heart {
+            position: absolute;
+            color: #ff6b9d;
+            font-size: 20px;
+            animation: float 8s infinite ease-in-out;
+            opacity: 0.6;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(10deg);
+            }
+        }
+
+        /* Chapter title - disappears */
+        .chapter-title {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.5em;
+            color: #d63384;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            font-weight: 300;
+            animation: fadeOutFirst 4s ease forwards;
+            z-index: 10;
+            text-align: center;
+        }
+
+        @keyframes fadeOutFirst {
+            0% {
+                opacity: 0;
+            }
+            20% {
+                opacity: 1;
+            }
+            80% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        /* Disappearing intro text - appears after chapter title */
+        .intro-text {
+            position: absolute;
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #d63384;
+            text-align: center;
+            animation: fadeOutSecond 4s ease 4s forwards;
+            opacity: 0;
+            z-index: 10;
+        }
+
+        @keyframes fadeOutSecond {
+            0% {
+                opacity: 0;
+            }
+            20% {
+                opacity: 1;
+            }
+            80% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        /* Main container - appears after intro text */
+        .main-container {
+            opacity: 0;
+            animation: fadeIn 1s ease 8s forwards;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Math problem container */
+        .math-container {
+            background: white;
+            padding: 60px 80px;
+            border-radius: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            transition: transform 0.1s ease;
+        }
+
+        .math-container.shake {
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+            20%, 40%, 60%, 80% { transform: translateX(10px); }
+        }
+
+        .math-problem {
+            font-size: 3em;
+            color: #333;
+            margin-bottom: 40px;
+            font-family: 'Times New Roman', serif;
+        }
+
+        .integral {
+            display: inline-block;
+            position: relative;
+        }
+
+        .input-box {
+            width: 100%;
+            padding: 20px;
+            font-size: 1.8em;
+            text-align: center;
+            border: 3px solid #ff6b9d;
+            border-radius: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-box:focus {
+            border-color: #ff1744;
+            box-shadow: 0 0 15px rgba(255, 23, 68, 0.3);
+        }
+
+        /* Heart-shaped progress bar */
+        .love-meter-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .love-meter-label {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .heart-container {
+            position: relative;
+            width: 200px;
+            height: 180px;
+            margin: 0 auto;
+        }
+
+        .heart {
+            position: absolute;
+            width: 200px;
+            height: 180px;
+            overflow: hidden;
+        }
+
+        .heart::before,
+        .heart::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            width: 100px;
+            height: 160px;
+            background: #ffb6c1;
+            border-radius: 100px 100px 0 0;
+        }
+
+        .heart::before {
+            left: 100px;
+            transform: rotate(-45deg);
+            transform-origin: 0 100%;
+        }
+
+        .heart::after {
+            left: 0;
+            transform: rotate(45deg);
+            transform-origin: 100% 100%;
+        }
+
+        .heart-fill {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: linear-gradient(180deg, #ff1744 0%, #ff6b9d 100%);
+            transition: height 0.8s ease;
+            animation: jiggle 2s ease-in-out infinite;
+        }
+
+        .heart-fill::before,
+        .heart-fill::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            width: 100px;
+            height: 160px;
+            background: linear-gradient(180deg, #ff1744 0%, #ff6b9d 100%);
+            border-radius: 100px 100px 0 0;
+        }
+
+        .heart-fill::before {
+            left: 100px;
+            transform: rotate(-45deg);
+            transform-origin: 0 100%;
+        }
+
+        .heart-fill::after {
+            left: 0;
+            transform: rotate(45deg);
+            transform-origin: 100% 100%;
+        }
+
+        @keyframes jiggle {
+            0%, 100% {
+                transform: scaleY(1);
+            }
+            50% {
+                transform: scaleY(0.98);
+            }
+        }
+
+        .percentage {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2em;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+        }
+
+        /* Dialog overlay */
+        .dialog-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .dialog-overlay.active {
+            display: flex;
+        }
+
+        .dialog-box {
+            background: white;
+            padding: 50px 60px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .dialog-box p {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .dialog-buttons {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+        }
+
+        .dialog-buttons button {
+            padding: 18px 50px;
+            font-size: 1.3em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            letter-spacing: 2px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-no {
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+            color: #666;
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, #ff6b9d 0%, #ff1744 100%);
+            color: white;
+        }
+
+        .dialog-buttons button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Toast message */
+        .toast {
+            position: fixed;
+            bottom: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #333 0%, #555 100%);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 50px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            z-index: 2000;
+            transition: bottom 0.4s ease;
+            font-size: 1.1em;
+        }
+
+        .toast.show {
+            bottom: 40px;
+        }
+
+        /* Exit message */
+        .exit-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4em;
+            font-weight: bold;
+            color: #333;
+            display: none;
+            z-index: 3000;
+        }
+
+        @media (max-width: 768px) {
+            .intro-text {
+                font-size: 1.8em;
+                padding: 0 20px;
+            }
+
+            .math-container {
+                padding: 40px 30px;
+            }
+
+            .math-problem {
+                font-size: 2em;
+            }
+
+            .input-box {
+                font-size: 1.3em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background music -->
+    <audio id="bgMusic" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Hearts background -->
+    <div id="hearts-container"></div>
+
+    <!-- Chapter title -->
+    <div class="chapter-title">Chapter-1 <br> THE ONLY KNOWN</div>
+
+    <!-- Disappearing intro text -->
+    <div class="intro-text">Shall we do a simple math problem?</div>
+
+    <!-- Main container (appears after intro) -->
+    <div class="main-container">
+        <div class="math-container" id="mathContainer">
+            <div class="math-problem">
+                <span class="integral">∫</span><sub>0</sub><sup>π</sup> 401sin(x)dx
+            </div>
+            <input type="number" class="input-box" id="answerInput" placeholder="Enter your answer" />
+        </div>
+
+        <!-- Love meter -->
+        <div class="love-meter-container">
+            <div class="love-meter-label">How much you love Achu?</div>
+            <div class="heart-container">
+                <div class="heart"></div>
+                <div class="heart-fill" id="heartFill"></div>
+                <div class="percentage" id="percentage">100%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dialog for "Do you love Achu?" -->
+    <div class="dialog-overlay" id="dialogOverlay">
+        <div class="dialog-box">
+            <p>Do you love Achu?</p>
+            <div class="dialog-buttons">
+                <button class="btn-no" id="btnDialogNo">NO</button>
+                <button class="btn-yes" id="btnDialogYes">YES</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast message -->
+    <div class="toast" id="toast">The answer is wrong, try again</div>
+
+    <!-- Exit message -->
+    <div class="exit-message" id="exitMessage">OK</div>
+
+    <script>
+        // Create floating hearts
+        function createHearts() {
+            const heartsContainer = document.getElementById('hearts-container');
+            const heartCount = 20;
+
+            for (let i = 0; i < heartCount; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.innerHTML = '❤';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.top = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 8 + 's';
+                heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                heartsContainer.appendChild(heart);
+            }
+        }
+
+        createHearts();
+
+        // Start background music with fade in
+        const bgMusic = document.getElementById('bgMusic');
+        bgMusic.volume = 0;
+        bgMusic.play();
+        
+        // Fade in music
+        let volume = 0;
+        const fadeIn = setInterval(() => {
+            if (volume < 0.5) {
+                volume += 0.05;
+                bgMusic.volume = Math.min(volume, 0.5);
+            } else {
+                clearInterval(fadeIn);
+            }
+        }, 100);
+
+        // Elements
+        const answerInput = document.getElementById('answerInput');
+        const mathContainer = document.getElementById('mathContainer');
+        const heartFill = document.getElementById('heartFill');
+        const percentage = document.getElementById('percentage');
+        const toast = document.getElementById('toast');
+        const dialogOverlay = document.getElementById('dialogOverlay');
+        const btnDialogYes = document.getElementById('btnDialogYes');
+        const btnDialogNo = document.getElementById('btnDialogNo');
+        const exitMessage = document.getElementById('exitMessage');
+
+        // Variables
+        let loveLevel = 100;
+        let wrongCount = 0;
+        const correctAnswer = 802;
+
+        // Update heart fill
+        function updateHeart() {
+            heartFill.style.height = loveLevel + '%';
+            percentage.textContent = loveLevel + '%';
+        }
+
+        // Initialize heart
+        updateHeart();
+
+        // Handle answer submission
+        answerInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        answerInput.addEventListener('blur', function() {
+            if (answerInput.value) {
+                checkAnswer();
+            }
+        });
+
+        function checkAnswer() {
+            const userAnswer = parseInt(answerInput.value);
+            
+            if (userAnswer === correctAnswer) {
+                // Correct answer - navigate to next page
+                window.location.href = 'page3.html';
+            } else {
+                // Wrong answer
+                wrongCount++;
+                
+                // Shake container
+                mathContainer.classList.add('shake');
+                setTimeout(() => {
+                    mathContainer.classList.remove('shake');
+                }, 500);
+
+                // Show toast
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+
+                // Decrease love level
+                if (wrongCount === 1) {
+                    loveLevel = 75;
+                } else if (wrongCount === 2) {
+                    loveLevel = 50;
+                } else if (wrongCount === 3) {
+                    loveLevel = 0;
+                    // Show dialog
+                    setTimeout(() => {
+                        dialogOverlay.classList.add('active');
+                    }, 1000);
+                }
+
+                updateHeart();
+                answerInput.value = '';
+            }
+        }
+
+        // Dialog YES button - reset and give another chance
+        btnDialogYes.addEventListener('click', function() {
+            loveLevel = 100;
+            wrongCount = 0;
+            updateHeart();
+            dialogOverlay.classList.remove('active');
+            answerInput.focus();
+        });
+
+        // Dialog NO button - exit
+        btnDialogNo.addEventListener('click', function() {
+            dialogOverlay.classList.remove('active');
+            document.body.innerHTML = '';
+            document.body.style.background = 'linear-gradient(135deg, #ffc0cb 0%, #ffb6c1 100%)';
+            document.body.style.display = 'flex';
+            document.body.style.justifyContent = 'center';
+            document.body.style.alignItems = 'center';
+            document.body.style.minHeight = '100vh';
+            
+            const okText = document.createElement('div');
+            okText.textContent = 'OK';
+            okText.style.fontSize = '5em';
+            okText.style.fontWeight = 'bold';
+            okText.style.color = '#333';
+            document.body.appendChild(okText);
+            
+            // Stop music
+            bgMusic.pause();
+        });
+    </script>
+</body>
+</html>
